@@ -1,13 +1,13 @@
 class Testanyware < Formula
   desc "GUI testing tool for VMs, using tart, designed for LLM-driven testing"
   homepage "https://github.com/Linkuistics/TestAnyware"
-  version "2.9.0"
+  version "3.0.0"
   license "MIT"
 
   on_macos do
     on_arm do
-      url "https://github.com/Linkuistics/TestAnyware/releases/download/v2.9.0/testanyware-v2.9.0-aarch64-apple-darwin.tar.xz"
-      sha256 "d9c03b56414e37e823d8581b8277c5a2f2c43b97994c6d451a7c09a571c83f27"
+      url "https://github.com/Linkuistics/TestAnyware/releases/download/v3.0.0/testanyware-v3.0.0-aarch64-apple-darwin.tar.xz"
+      sha256 "91f3b1e193faea2883efa45c2d485c0f2136fab4bd75a3e16a9e1e5b663d4d55"
     end
   end
 
@@ -18,15 +18,15 @@ class Testanyware < Formula
     depends_on "python@3.12"
 
     on_arm do
-      url "https://github.com/Linkuistics/TestAnyware/releases/download/v2.9.0/testanyware-v2.9.0-aarch64-unknown-linux-gnu.tar.xz"
-      sha256 "aacd97940005658460792867b68229f11f35c3baea1fde4ce0c7eb784673384d"
+      url "https://github.com/Linkuistics/TestAnyware/releases/download/v3.0.0/testanyware-v3.0.0-aarch64-unknown-linux-gnu.tar.xz"
+      sha256 "7de7c93d214fceb4d2220553018801347966e1975c34502cba73ff7d197db8f0"
     end
     on_intel do
       # BUILD/LINK-VERIFIED ONLY: no native x86_64 guest verifies this at
       # runtime (ADR-0009 no-silent-caps). The OCR/record runtime path here is
       # unproven; aarch64-linux is the harness-green tier.
-      url "https://github.com/Linkuistics/TestAnyware/releases/download/v2.9.0/testanyware-v2.9.0-x86_64-unknown-linux-gnu.tar.xz"
-      sha256 "61b22e92afd90b5822c0e22f12792965d941660b75dc7c8d171d87c03aa1f988"
+      url "https://github.com/Linkuistics/TestAnyware/releases/download/v3.0.0/testanyware-v3.0.0-x86_64-unknown-linux-gnu.tar.xz"
+      sha256 "a05432943c9885886872800c95a3bf568baf072bd3c59d1543af4b4aade5ae7d"
     end
 
     # EasyOCR backs `screen find-text` on Linux. Pinned by sha256; pip resolves

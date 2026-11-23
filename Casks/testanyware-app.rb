@@ -1,6 +1,6 @@
 cask "testanyware-app" do
-  version "2.9.0"
-  sha256 "cb2332bc6e6633148bb05ec6192cfb092f56f00d3ca25ad7d1d58a82ba81785e"
+  version "3.0.0"
+  sha256 "90f350a551032b6e23e9894972c4f6ffe78aa4ff7eb881a127530a93938ae79f"
 
   url "https://github.com/Linkuistics/TestAnyware/releases/download/v#{version}/testanyware-app-v#{version}-aarch64-apple-darwin.zip"
   name "TestAnyware"
