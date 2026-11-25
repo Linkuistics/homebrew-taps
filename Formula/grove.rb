@@ -4,24 +4,24 @@ require "shellwords"
 class Grove < Formula
   desc "Hierarchical, self-extending workstream tool for AI agents"
   homepage "https://github.com/Linkuistics/grove"
-  version "22.13.0"
+  version "22.14.0"
   license "Apache-2.0"
 
   on_macos do
     on_arm do
-      url "https://github.com/Linkuistics/grove/releases/download/v22.13.0/grove-v22.13.0-aarch64-apple-darwin.tar.xz"
-      sha256 "7c9b827e6c5f1393ee3a12e875a38bf68b931230e1cac530b42049b55d8fbe8b"
+      url "https://github.com/Linkuistics/grove/releases/download/v22.14.0/grove-v22.14.0-aarch64-apple-darwin.tar.xz"
+      sha256 "2fb6ef330074bfc178466552d735481954333c6b425dd546cb05180f809738ef"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/Linkuistics/grove/releases/download/v22.13.0/grove-v22.13.0-aarch64-unknown-linux-gnu.tar.xz"
-      sha256 "1df58a36b94094992f69724e7e481f28a715c8a372cc54fc35e6ef59ae5ea650"
+      url "https://github.com/Linkuistics/grove/releases/download/v22.14.0/grove-v22.14.0-aarch64-unknown-linux-gnu.tar.xz"
+      sha256 "45ff71e9d46e7931ad47e90d4ac346c778839b3da50da9069c273c62a34e2b13"
     end
     on_intel do
-      url "https://github.com/Linkuistics/grove/releases/download/v22.13.0/grove-v22.13.0-x86_64-unknown-linux-gnu.tar.xz"
-      sha256 "e183cac3c7269ba90260a00f09f3c2ca073a984a0bc00a4bd17e917957e32586"
+      url "https://github.com/Linkuistics/grove/releases/download/v22.14.0/grove-v22.14.0-x86_64-unknown-linux-gnu.tar.xz"
+      sha256 "ce9c84a87154d4041beed46c77abc5182d130ec5b04b57f4254cf0ec3d78609c"
     end
   end
 
@@ -171,8 +171,8 @@ class Grove < Formula
   end
 
   test do
-    assert_equal "grove 22.13.0\n", shell_output("#{bin}/grove --version")
-    assert_equal "grove-llm 22.13.0\n", shell_output("#{bin}/grove-llm --version")
+    assert_equal "grove 22.14.0\n", shell_output("#{bin}/grove --version")
+    assert_equal "grove-llm 22.14.0\n", shell_output("#{bin}/grove-llm --version")
     assets = libexec/"ravel-policy"
     %w[README.md grove.ts provenance.ts examples/grove-static.ts
        examples/grove-review.ts examples/review.ts sample/policy.ts
