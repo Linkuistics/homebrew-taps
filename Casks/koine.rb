@@ -1,6 +1,6 @@
 cask "koine" do
-  version "0.7.0"
-  sha256 "36135803f9716f91e747f1c80dd546416a489da847bb119db6d78f039e41165b"
+  version "0.8.0"
+  sha256 "4efbce2d33343fc3ced1eb5ce34fa8c85668ad07c81c5c0cedb841a200638bf3"
 
   url "https://github.com/Linkuistics/Koine/releases/download/v#{version}/Koine-#{version}-aarch64-apple-darwin.zip"
   name "Koine"
