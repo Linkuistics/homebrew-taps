@@ -1,6 +1,6 @@
 cask "modaliser" do
-  version "4.4.2"
-  sha256 "627e9354c198608f1466f7a689f9bf7b751a09bad2246c3bd35e8ad29c29b5c2"
+  version "5.0.0"
+  sha256 "1098e03446408b2c809d93aed9e36736d81a28c482edbb302eff16b01edf3b75"
 
   url "https://github.com/Linkuistics/Modaliser/releases/download/v#{version}/modaliser-v#{version}-aarch64-apple-darwin.tar.xz"
   name "Modaliser"
