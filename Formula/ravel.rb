@@ -6,32 +6,34 @@ require "shellwords"
 class Ravel < Formula
   desc "Configuration router and session process manager"
   homepage "https://github.com/Linkuistics/Ravel"
-  version "2.0.0"
+  version "2.1.0"
   license "Apache-2.0"
 
   on_macos do
     on_arm do
-      url "https://github.com/Linkuistics/Ravel/releases/download/v2.0.0/ravel-v2.0.0-aarch64-apple-darwin.tar.xz"
-      sha256 "5957840ab33f4331b794539dbd455d801f71c6c6485c781dc290cfb48490231d"
+      url "https://github.com/Linkuistics/Ravel/releases/download/v2.1.0/ravel-v2.1.0-aarch64-apple-darwin.tar.xz"
+      sha256 "e64924f16bedd87fd7c9bfb514a0dc184302a783a897990eb2695c18dcb394e6"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/Linkuistics/Ravel/releases/download/v2.0.0/ravel-v2.0.0-aarch64-unknown-linux-gnu.tar.xz"
-      sha256 "a4750ea439450e88621be411183e7bf30d2616f9a545b64a30445df3a9f02bee"
+      url "https://github.com/Linkuistics/Ravel/releases/download/v2.1.0/ravel-v2.1.0-aarch64-unknown-linux-gnu.tar.xz"
+      sha256 "9029b0090ba627d3531001553fab22d3ea98eaf278cc20cd1b064c5f996c5850"
     end
     on_intel do
-      url "https://github.com/Linkuistics/Ravel/releases/download/v2.0.0/ravel-v2.0.0-x86_64-unknown-linux-gnu.tar.xz"
-      sha256 "906e589f72161ed5dce5db683e6af10963c1952bdf177c6b343d1918928c3dd1"
+      url "https://github.com/Linkuistics/Ravel/releases/download/v2.1.0/ravel-v2.1.0-x86_64-unknown-linux-gnu.tar.xz"
+      sha256 "1cc10adeba046b5fbdd9705e064c41e2d08cab264f3e5aa7f5ca4d0f0c333b05"
     end
   end
 
   def install
     # Homebrew prefix/test helpers: https://docs.brew.sh/Formula-Cookbook
-    # Rhai is embedded in the executable; examples and Rust notices are data.
-    bin.install "bin/ravel"
-    (share/"ravel").install "share/ravel/examples", "share/ravel/notices"
+    # The configuration languages are embedded in the executable; examples and
+    # Rust notices are data.
+    bin.install "bin/ravel", "bin/grove", "bin/grove-llm"
+    libexec.install "libexec/ravel-policy", "libexec/skill-sources"
+    (share/"ravel").install "share/ravel/examples", "share/ravel/notices", "share/ravel/skills"
     # docs/specs/skill-discovery.md, "The installation record". The shared
     # prefix, not the keg, so the keg-only ravel@2 names the same directory.
     # HOMEBREW_PREFIX: https://docs.brew.sh/Formula-Cookbook#variables-for-directory-locations
@@ -46,7 +48,10 @@ class Ravel < Formula
   end
 
   test do
-    assert_equal "ravel 2.0.0\n", shell_output([(bin/"ravel").to_s, "--version"].shelljoin)
+    assert_equal "ravel 2.1.0\n", shell_output([(bin/"ravel").to_s, "--version"].shelljoin)
+    %w[grove grove-llm].each do |command|
+      assert_equal "#{command} 22.15.0\n", shell_output([(bin/command).to_s, "--version"].shelljoin)
+    end
     (testpath/"home").mkpath
     (testpath/"tmp").mkpath
     # The default skill directory belongs to the installation, not to a HOME,
@@ -54,7 +59,7 @@ class Ravel < Formula
     # so these launches keep their prompts exact.
     # docs/specs/skill-discovery.md, "Default skill directory".
     (testpath/"home/.config/ravel").mkpath
-    (testpath/"home/.config/ravel/settings.json").write "{\"skills\":{\"schemaVersion\":1,\"sources\":[]}}\n"
+    (testpath/"home/.config/ravel/settings.json").write "{\"skills\":{\"schemaVersion\":2,\"defaults\":false,\"sources\":[]}}\n"
     ln_s bin/"ravel", testpath/"ravel"
     (testpath/"fake-agent").write <<~SH
       #!/bin/sh
@@ -62,26 +67,31 @@ class Ravel < Formula
       exec "$1" end-session -- "$2"
     SH
     (testpath/"fake-agent").chmod 0755
-    (testpath/"config.rhai").write <<~RHAI
-      import "#{(share/"ravel/examples/static").to_s}" as starter;
-      export const SCHEMA_VERSION = 4;
-      export const VERSION = "brew-test";
-      fn select(request, context) {
-        let routes = \#{ check: |request| \#{
-          program: #{(testpath/"fake-agent").to_s.inspect},
-          args: [#{(testpath/"ravel").to_s.inspect}, request.prompt],
-          provider: "fixture", model: "none", effort: "none"
-        } };
-        starter::select_route(routes, request)
+    # The installed Lua starter, which the entry requires through a link
+    # beside it. The route takes the starter's labels from its base and
+    # replaces the command.
+    ln_s share/"ravel/examples/static.lua", testpath/"static.lua"
+    (testpath/"config.lua").write <<~LUA
+      local starter = require "static"
+      return {
+        contract = 1,
+        version = "brew-test",
+        kinds = {
+          check = {
+            starter.kinds.feature,
+            program = #{(testpath/"fake-agent").to_s.inspect},
+            args = { #{(testpath/"ravel").to_s.inspect}, ravel.prompt },
+          },
+        },
       }
-    RHAI
+    LUA
     # Scrub live authority and configuration. The child ends this fixture's
     # session and its output must not contaminate the opaque result stream.
     ["exact result", "", "first\nsecond\n", "--help"].each do |result|
       command = ["/usr/bin/env", "-i", "PATH=/usr/bin:/bin",
                  "HOME=#{testpath}/home", "TMPDIR=#{testpath}/tmp",
                  (testpath/"ravel").to_s, "start-session", "--kind", "check",
-                 "--config", (testpath/"config.rhai").to_s, "--prompt", result]
+                 "--config", (testpath/"config.lua").to_s, "--prompt", result]
       assert_equal result, shell_output(command.shelljoin)
     end
     assert_equal [], Dir.children(testpath/"tmp")
@@ -111,15 +121,19 @@ class Ravel < Formula
     # A launch protects the directory of its configuration script, which
     # must not hold the source.
     (testpath/"launch").mkpath
-    cp testpath/"config.rhai", testpath/"launch/config.rhai"
-    launch = no_settings + ["start-session", "--kind", "check", "--config", (testpath/"launch/config.rhai").to_s,
+    # Select the fixture explicitly. A launch without a skill selection
+    # has no delivery notice to check.
+    private_config = (testpath/"config.lua").read.sub("contract = 1,", 'contract = 1, available = {"fixture:check"},')
+    (testpath/"launch/config.lua").write(private_config)
+    ln_s share/"ravel/examples/static.lua", testpath/"launch/static.lua"
+    launch = no_settings + ["start-session", "--kind", "check", "--config", (testpath/"launch/config.lua").to_s,
                             "--prompt", "task", "--json"]
     shell_output("#{launch.shelljoin} 2>#{(testpath/"notice").to_s.shellescape}")
     notice = (testpath/"notice").readlines.filter_map do |line|
       document = JSON.parse(line) if line.start_with?("{")
       document if document&.key?("selection")
     end
-    assert_equal [skills.to_s], notice.map { |document| document["skills"]["defaultDirectory"] }
+    assert_equal [["fixture:check"]], notice.map { |document| document.fetch("skills").fetch("available") }
   ensure
     # Snapshots are read-only by design. Let Homebrew remove the test path.
     %w[home home-default].each { |home| chmod_R "u+w", testpath/home if (testpath/home).exist? }
